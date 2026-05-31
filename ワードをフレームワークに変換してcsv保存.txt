@@ -1,0 +1,28 @@
+# 1. ワードをフレームワークに変換してcsv保存
+
+import pandas as pd
+from docx import Document
+
+file_path = r"./原本ファイル"
+file_name = f"{file_path}/規則第3条による「保護預り約款」（参考様式）.docx"
+new_file_name = "./原本csv/規則第3条による「保護預り約款」（参考様式）.csv"
+
+def read_word_to_pandas(file_path):
+    # Wordファイルを読み込む
+    doc = Document(file_path)
+    
+    # 段落（paragraph）のテキストをリスト化
+    content = []
+    for para in doc.paragraphs:
+        if para.text.strip():  # 空行を除外したい場合
+            content.append(para.text)
+            
+    # Pandas DataFrameに変換
+    df = pd.DataFrame(content, columns=['text'])
+    return df
+
+df = read_word_to_pandas(file_name)
+df.index.name = 'No'
+df.index = df.index + 1
+df.to_csv(new_file_name, index=True, encoding='utf-8-sig')
+print(df)
